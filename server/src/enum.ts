@@ -691,6 +691,12 @@ export enum JobStatus {
   Skipped = 'skipped',
 }
 
+export enum QueueActivityStatus {
+  InProgress = 'in_progress',
+  Done = 'done',
+  Failed = 'failed',
+}
+
 export enum QueueCleanType {
   Failed = 'failed',
 }

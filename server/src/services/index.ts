@@ -26,6 +26,7 @@ import { PartnerService } from 'src/services/partner.service';
 import { PersonDetailService } from 'src/services/person-detail.service';
 import { PersonService } from 'src/services/person.service';
 import { PluginService } from 'src/services/plugin.service';
+import { QueueActivityService } from 'src/services/queue-activity.service';
 import { QueueService } from 'src/services/queue.service';
 import { RelationshipService } from 'src/services/relationship.service';
 import { ReviewService } from 'src/services/review.service';
@@ -80,6 +81,7 @@ export const services = [
   PersonService,
   PersonDetailService,
   PluginService,
+  QueueActivityService,
   QueueService,
   RelationshipService,
   ReviewService,

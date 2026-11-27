@@ -44,10 +44,11 @@ import { NotificationRepository } from 'src/repositories/notification.repository
 import { OAuthRepository } from 'src/repositories/oauth.repository';
 import { OcrRepository } from 'src/repositories/ocr.repository';
 import { PartnerRepository } from 'src/repositories/partner.repository';
+import { PersonDetailRepository } from 'src/repositories/person-detail.repository';
 import { PersonRepository } from 'src/repositories/person.repository';
 import { PluginRepository } from 'src/repositories/plugin.repository';
 import { ProcessRepository } from 'src/repositories/process.repository';
-import { PersonDetailRepository } from 'src/repositories/person-detail.repository';
+import { QueueActivityRepository } from 'src/repositories/queue-activity.repository';
 import { RelationshipRepository } from 'src/repositories/relationship.repository';
 import { ReviewRepository } from 'src/repositories/review.repository';
 import { SavedLocationRepository } from 'src/repositories/saved-location.repository';
@@ -246,6 +247,7 @@ export type ServiceOverrides = {
   personDetail: PersonDetailRepository;
   plugin: PluginRepository;
   process: ProcessRepository;
+  queueActivity: QueueActivityRepository;
   relationship: RelationshipRepository;
   review: ReviewRepository;
   savedLocation: SavedLocationRepository;
@@ -323,6 +325,7 @@ export const getMocks = () => {
     personDetail: automock(PersonDetailRepository, { strict: true }),
     plugin: automock(PluginRepository, { strict: true }),
     process: automock(ProcessRepository),
+    queueActivity: automock(QueueActivityRepository, { strict: true }),
     relationship: automock(RelationshipRepository, { strict: true }),
     review: automock(ReviewRepository, { strict: true }),
     savedLocation: automock(SavedLocationRepository, { strict: true }),
@@ -394,6 +397,7 @@ export const newTestService = <T extends BaseService>(
     overrides.personDetail || (mocks.personDetail as As<PersonDetailRepository>),
     overrides.plugin || (mocks.plugin as As<PluginRepository>),
     overrides.process || (mocks.process as As<ProcessRepository>),
+    overrides.queueActivity || (mocks.queueActivity as As<QueueActivityRepository>),
     overrides.relationship || (mocks.relationship as As<RelationshipRepository>),
     overrides.review || (mocks.review as As<ReviewRepository>),
     overrides.savedLocation || (mocks.savedLocation as As<SavedLocationRepository>),
