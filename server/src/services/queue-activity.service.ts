@@ -3,7 +3,7 @@ import { isUUID } from 'class-validator';
 import { OnEvent } from 'src/decorators';
 import { AuthDto } from 'src/dtos/auth.dto';
 import { mapQueueActivityItem, QueueActivityResponseDto } from 'src/dtos/queue.dto';
-import { ImmichWorker, JobStatus, QueueActivityStatus, QueueName } from 'src/enum';
+import { BootstrapEventPriority, ImmichWorker, JobStatus, QueueActivityStatus, QueueName } from 'src/enum';
 import { ArgOf, ArgsOf } from 'src/repositories/event.repository';
 import { BaseService } from 'src/services/base.service';
 import { JobItem } from 'src/types';
@@ -34,7 +34,11 @@ export class QueueActivityService extends BaseService {
     return { items: items.map((item) => mapQueueActivityItem(item)), totals };
   }
 
-  @OnEvent({ name: 'AppBootstrap', workers: [ImmichWorker.Microservices] })
+  @OnEvent({
+    name: 'AppBootstrap',
+    priority: BootstrapEventPriority.QueueActivityService,
+    workers: [ImmichWorker.Microservices],
+  })
   async onBootstrap() {
     try {
       await this.queueActivityRepository.failInProgress();
