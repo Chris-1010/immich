@@ -1,6 +1,7 @@
 <script lang="ts">
   import AdminPageLayout from '$lib/components/layouts/AdminPageLayout.svelte';
   import OnEvents from '$lib/components/OnEvents.svelte';
+  import QueueActivityLog from '$lib/components/QueueActivityLog.svelte';
   import QueueGraph from '$lib/components/QueueGraph.svelte';
   import { AppRoute } from '$lib/constants';
   import { queueManager } from '$lib/managers/queue-manager.svelte';
@@ -18,7 +19,7 @@
     MenuItemType,
     Text,
   } from '@immich/ui';
-  import { mdiClockTimeTwoOutline } from '@mdi/js';
+  import { mdiClockTimeTwoOutline, mdiFormatListBulleted } from '@mdi/js';
   import { onMount } from 'svelte';
   import { t } from 'svelte-i18n';
   import type { PageData } from './$types';
@@ -86,6 +87,20 @@
           </CardHeader>
           <CardBody>
             <QueueGraph {queue} class="h-[300px]" />
+          </CardBody>
+        </Card>
+      </div>
+
+      <div class="mt-4">
+        <Card color="secondary">
+          <CardHeader>
+            <div class="flex items-center gap-2 text-primary">
+              <Icon icon={mdiFormatListBulleted} size="1.5rem" />
+              <CardTitle>{$t('admin.recent_activity')}</CardTitle>
+            </div>
+          </CardHeader>
+          <CardBody>
+            <QueueActivityLog name={data.queue.name} />
           </CardBody>
         </Card>
       </div>
