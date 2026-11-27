@@ -2,7 +2,7 @@
   import OnEvents from '$lib/components/OnEvents.svelte';
   import { AppRoute } from '$lib/constants';
   import { getAssetThumbnailUrl } from '$lib/utils';
-  import { formatActivityTime, humaniseJobName } from '$lib/utils/queue-activity';
+  import { formatActivityDate, formatActivityTime, humaniseJobName } from '$lib/utils/queue-activity';
   import {
     getQueueActivity,
     QueueActivityStatus,
@@ -88,7 +88,7 @@
   <Text color="muted" size="small" class="mb-4">
     {#if totals.since}
       {$t('assets_processed_since', {
-        values: { total: totals.total, date: formatActivityTime(totals.since) },
+        values: { total: totals.total, date: formatActivityDate(totals.since) },
       })}
       <span class="mx-1" aria-hidden="true">·</span>
       {$t('assets_processed_last_3_days', { values: { count: totals.last3Days } })}

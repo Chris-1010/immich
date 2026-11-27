@@ -1,4 +1,4 @@
-import { formatActivityTime, humaniseJobName, ordinal } from '$lib/utils/queue-activity';
+import { formatActivityDate, formatActivityTime, humaniseJobName, ordinal } from '$lib/utils/queue-activity';
 
 describe('ordinal', () => {
   it.each([
@@ -36,5 +36,11 @@ describe('formatActivityTime', () => {
 describe('humaniseJobName', () => {
   it('splits a job name into words', () => {
     expect(humaniseJobName('AssetGenerateThumbnails')).toBe('Asset generate thumbnails');
+  });
+});
+
+describe('formatActivityDate', () => {
+  it('drops the time', () => {
+    expect(formatActivityDate(new Date(2026, 10, 23, 16, 42))).toBe('Mon 23rd Nov 26');
   });
 });

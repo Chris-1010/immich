@@ -34,6 +34,9 @@ export const formatActivityTime = (value: string | Date) => {
   return `${weekday} ${ordinal(date.getDate())} ${month} ${year} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 };
 
+/** Formats a date as `Mon 23rd Nov 26`, without the time. */
+export const formatActivityDate = (value: string | Date) => formatActivityTime(value).slice(0, -6);
+
 /** Turns a job name such as `AssetGenerateThumbnails` into `Asset generate thumbnails`. */
 export const humaniseJobName = (jobName: string) => {
   const words = jobName.replaceAll(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
