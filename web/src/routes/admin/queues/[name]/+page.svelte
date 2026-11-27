@@ -29,7 +29,14 @@
 
   const { data }: Props = $props();
 
-  let queue = $derived(data.queue);
+  // A direct update (pause, resume, empty) wins until a poll started after it comes back.
+  let latest = $state<{ queue: QueueResponseDto; at: number } | undefined>();
+  // Skip failed polls so a dropped request keeps the last known counts.
+  const lastPoll = $derived([...queueManager.snapshots].reverse().find(({ snapshot }) => snapshot));
+  const polled = $derived(lastPoll?.snapshot?.find(({ name }) => name === data.queue.name));
+  const queue = $derived(
+    latest && (!polled || !lastPoll || lastPoll.timestamp < latest.at) ? latest.queue : (polled ?? data.queue),
+  );
 
   const { Pause, Resume, Empty, RemoveFailedJobs } = $derived(getQueueActions($t, queue));
   const item = $derived(asQueueItem($t, queue));
@@ -38,7 +45,7 @@
 
   const onQueueUpdate = (update: QueueResponseDto) => {
     if (update.name === queue.name) {
-      queue = update;
+      latest = { queue: update, at: Date.now() };
     }
   };
 </script>
