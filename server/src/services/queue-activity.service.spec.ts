@@ -1,6 +1,7 @@
-import { JobName, JobStatus, QueueActivityStatus, QueueName } from 'src/enum';
+import { AssetType, JobName, JobStatus, QueueActivityStatus, QueueName } from 'src/enum';
 import { QueueActivityService } from 'src/services/queue-activity.service';
 import { JobItem } from 'src/types';
+import { authStub } from 'test/fixtures/auth.stub';
 import { newUuid } from 'test/small.factory';
 import { newTestService, ServiceMocks } from 'test/utils';
 
@@ -23,6 +24,76 @@ describe(QueueActivityService.name, () => {
 
   it('should work', () => {
     expect(sut).toBeDefined();
+  });
+
+  describe('getActivity', () => {
+    it('should return the items with their asset and the totals', async () => {
+      const startedAt = new Date('2026-11-23T16:40:00.000Z');
+      const finishedAt = new Date('2026-11-23T16:42:00.000Z');
+      const since = new Date('2026-11-20T09:00:00.000Z');
+      const otherId = newUuid();
+      mocks.queueActivity.getItems.mockResolvedValue([
+        {
+          id: rowId,
+          jobName: JobName.AssetGenerateThumbnails,
+          entityId: assetId,
+          status: QueueActivityStatus.Done,
+          startedAt,
+          finishedAt,
+          assetId,
+          assetOriginalFileName: 'IMG_0001.jpg',
+          assetType: AssetType.Image,
+        },
+        {
+          id: otherId,
+          jobName: JobName.PersonGenerateThumbnail,
+          entityId: otherId,
+          status: QueueActivityStatus.InProgress,
+          startedAt,
+          finishedAt: null,
+          assetId: null,
+          assetOriginalFileName: null,
+          assetType: null,
+        },
+      ]);
+      mocks.queueActivity.getTotals.mockResolvedValue({ total: 120, since, last3Days: 14 });
+
+      await expect(sut.getActivity(authStub.admin, QueueName.ThumbnailGeneration)).resolves.toEqual({
+        items: [
+          {
+            id: rowId,
+            jobName: JobName.AssetGenerateThumbnails,
+            entityId: assetId,
+            status: QueueActivityStatus.Done,
+            startedAt,
+            finishedAt,
+            asset: { id: assetId, originalFileName: 'IMG_0001.jpg', type: AssetType.Image },
+          },
+          {
+            id: otherId,
+            jobName: JobName.PersonGenerateThumbnail,
+            entityId: otherId,
+            status: QueueActivityStatus.InProgress,
+            startedAt,
+            finishedAt: null,
+            asset: null,
+          },
+        ],
+        totals: { total: 120, since, last3Days: 14 },
+      });
+      expect(mocks.queueActivity.getItems).toHaveBeenCalledWith(QueueName.ThumbnailGeneration);
+      expect(mocks.queueActivity.getTotals).toHaveBeenCalledWith(QueueName.ThumbnailGeneration);
+    });
+
+    it('should return empty totals when nothing has run', async () => {
+      mocks.queueActivity.getItems.mockResolvedValue([]);
+      mocks.queueActivity.getTotals.mockResolvedValue({ total: 0, since: null, last3Days: 0 });
+
+      await expect(sut.getActivity(authStub.admin, QueueName.ThumbnailGeneration)).resolves.toEqual({
+        items: [],
+        totals: { total: 0, since: null, last3Days: 0 },
+      });
+    });
   });
 
   describe('onBootstrap', () => {

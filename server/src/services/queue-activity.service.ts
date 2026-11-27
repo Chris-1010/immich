@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { isUUID } from 'class-validator';
 import { OnEvent } from 'src/decorators';
+import { AuthDto } from 'src/dtos/auth.dto';
+import { mapQueueActivityItem, QueueActivityResponseDto } from 'src/dtos/queue.dto';
 import { ImmichWorker, JobStatus, QueueActivityStatus, QueueName } from 'src/enum';
 import { ArgOf, ArgsOf } from 'src/repositories/event.repository';
 import { BaseService } from 'src/services/base.service';
@@ -23,6 +25,14 @@ export class QueueActivityService extends BaseService {
   private running = new Map<JobItem, { id: string; queueName: QueueName }>();
   /** Jobs already recorded as finished, so a `JobError` raised after `JobSuccess` changes nothing. */
   private finished = new WeakSet<JobItem>();
+
+  async getActivity(_auth: AuthDto, name: QueueName): Promise<QueueActivityResponseDto> {
+    const [items, totals] = await Promise.all([
+      this.queueActivityRepository.getItems(name),
+      this.queueActivityRepository.getTotals(name),
+    ]);
+    return { items: items.map((item) => mapQueueActivityItem(item)), totals };
+  }
 
   @OnEvent({ name: 'AppBootstrap', workers: [ImmichWorker.Microservices] })
   async onBootstrap() {

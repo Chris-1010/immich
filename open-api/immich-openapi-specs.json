@@ -8661,6 +8661,62 @@
         "x-immich-state": "Alpha"
       }
     },
+    "/queues/{name}/activity": {
+      "get": {
+        "description": "Retrieves the most recent jobs that ran in the specified queue, and how many jobs it has completed.",
+        "operationId": "getQueueActivity",
+        "parameters": [
+          {
+            "name": "name",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/QueueName"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueueActivityResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Retrieve queue activity",
+        "tags": [
+          "Queues"
+        ],
+        "x-immich-admin-only": true,
+        "x-immich-history": [
+          {
+            "version": "v2.4.0",
+            "state": "Added"
+          },
+          {
+            "version": "v2.4.0",
+            "state": "Alpha"
+          }
+        ],
+        "x-immich-permission": "queue.read",
+        "x-immich-state": "Alpha"
+      }
+    },
     "/queues/{name}/jobs": {
       "delete": {
         "description": "Removes all jobs from the specified queue.",
@@ -20922,6 +20978,133 @@
             "type": "boolean"
           }
         },
+        "type": "object"
+      },
+      "QueueActivityAssetDto": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "originalFileName": {
+            "type": "string"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AssetTypeEnum"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "originalFileName",
+          "type"
+        ],
+        "type": "object"
+      },
+      "QueueActivityItemDto": {
+        "properties": {
+          "asset": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QueueActivityAssetDto"
+              }
+            ],
+            "description": "The asset the job ran on, or null when `entityId` is not an asset.",
+            "nullable": true
+          },
+          "entityId": {
+            "description": "The job's `data.id`; usually an asset id, but it can be any entity's id.",
+            "type": "string"
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "jobName": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JobName"
+              }
+            ]
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QueueActivityStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "asset",
+          "entityId",
+          "finishedAt",
+          "id",
+          "jobName",
+          "startedAt",
+          "status"
+        ],
+        "type": "object"
+      },
+      "QueueActivityResponseDto": {
+        "properties": {
+          "items": {
+            "description": "The queue's newest jobs: in-progress ones first, then the rest by when they finished.",
+            "items": {
+              "$ref": "#/components/schemas/QueueActivityItemDto"
+            },
+            "type": "array"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/QueueActivityTotalsDto"
+          }
+        },
+        "required": [
+          "items",
+          "totals"
+        ],
+        "type": "object"
+      },
+      "QueueActivityStatus": {
+        "enum": [
+          "in_progress",
+          "done",
+          "failed"
+        ],
+        "type": "string"
+      },
+      "QueueActivityTotalsDto": {
+        "properties": {
+          "last3Days": {
+            "description": "Successful jobs over the last 72 hours.",
+            "type": "integer"
+          },
+          "since": {
+            "description": "The start of the first hour with a successful job, or null when there are none yet.",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "total": {
+            "description": "Successful jobs since recording began.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "last3Days",
+          "since",
+          "total"
+        ],
         "type": "object"
       },
       "QueueCommand": {
