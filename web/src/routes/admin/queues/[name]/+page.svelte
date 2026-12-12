@@ -1,6 +1,7 @@
 <script lang="ts">
   import AdminPageLayout from '$lib/components/layouts/AdminPageLayout.svelte';
   import OnEvents from '$lib/components/OnEvents.svelte';
+  import QueueActivityLog from '$lib/components/QueueActivityLog.svelte';
   import QueueGraph from '$lib/components/QueueGraph.svelte';
   import { AppRoute } from '$lib/constants';
   import { queueManager } from '$lib/managers/queue-manager.svelte';
@@ -18,7 +19,7 @@
     MenuItemType,
     Text,
   } from '@immich/ui';
-  import { mdiClockTimeTwoOutline } from '@mdi/js';
+  import { mdiClockTimeTwoOutline, mdiFormatListBulleted } from '@mdi/js';
   import { onMount } from 'svelte';
   import { t } from 'svelte-i18n';
   import type { PageData } from './$types';
@@ -29,7 +30,14 @@
 
   const { data }: Props = $props();
 
-  let queue = $derived(data.queue);
+  // A direct update (pause, resume, empty) wins until a poll started after it comes back.
+  let latest = $state<{ queue: QueueResponseDto; at: number } | undefined>();
+  // Skip failed polls so a dropped request keeps the last known counts.
+  const lastPoll = $derived([...queueManager.snapshots].reverse().find(({ snapshot }) => snapshot));
+  const polled = $derived(lastPoll?.snapshot?.find(({ name }) => name === data.queue.name));
+  const queue = $derived(
+    latest && (!polled || !lastPoll || lastPoll.timestamp < latest.at) ? latest.queue : (polled ?? data.queue),
+  );
 
   const { Pause, Resume, Empty, RemoveFailedJobs } = $derived(getQueueActions($t, queue));
   const item = $derived(asQueueItem($t, queue));
@@ -38,7 +46,7 @@
 
   const onQueueUpdate = (update: QueueResponseDto) => {
     if (update.name === queue.name) {
-      queue = update;
+      latest = { queue: update, at: Date.now() };
     }
   };
 </script>
@@ -79,6 +87,20 @@
           </CardHeader>
           <CardBody>
             <QueueGraph {queue} class="h-[300px]" />
+          </CardBody>
+        </Card>
+      </div>
+
+      <div class="mt-4">
+        <Card color="secondary">
+          <CardHeader>
+            <div class="flex items-center gap-2 text-primary">
+              <Icon icon={mdiFormatListBulleted} size="1.5rem" />
+              <CardTitle>{$t('admin.recent_activity')}</CardTitle>
+            </div>
+          </CardHeader>
+          <CardBody>
+            <QueueActivityLog name={data.queue.name} />
           </CardBody>
         </Card>
       </div>

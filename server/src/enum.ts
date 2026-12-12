@@ -558,6 +558,8 @@ export enum BootstrapEventPriority {
   DatabaseService = -200,
   // Detect and configure the media location before jobs are queued which may use it
   StorageService = -195,
+  // Clear activity left by a previous worker before job workers start recording new activity
+  QueueActivityService = -192,
   // Other services may need to queue jobs on bootstrap.
   JobService = -190,
   // Initialise config after other bootstrap services, stop other services from using config on bootstrap
@@ -689,6 +691,12 @@ export enum JobStatus {
   Success = 'success',
   Failed = 'failed',
   Skipped = 'skipped',
+}
+
+export enum QueueActivityStatus {
+  InProgress = 'in_progress',
+  Done = 'done',
+  Failed = 'failed',
 }
 
 export enum QueueCleanType {

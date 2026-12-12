@@ -32,6 +32,7 @@ import { PersonDetailRepository } from 'src/repositories/person-detail.repositor
 import { PersonRepository } from 'src/repositories/person.repository';
 import { PluginRepository } from 'src/repositories/plugin.repository';
 import { ProcessRepository } from 'src/repositories/process.repository';
+import { QueueActivityRepository } from 'src/repositories/queue-activity.repository';
 import { RelationshipRepository } from 'src/repositories/relationship.repository';
 import { ReviewRepository } from 'src/repositories/review.repository';
 import { SavedLocationRepository } from 'src/repositories/saved-location.repository';
@@ -89,6 +90,7 @@ export const repositories = [
   PersonRepository,
   PluginRepository,
   ProcessRepository,
+  QueueActivityRepository,
   RelationshipRepository,
   ReviewRepository,
   SavedLocationRepository,

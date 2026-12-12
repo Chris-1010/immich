@@ -1122,6 +1122,35 @@ export type QueueResponseDto = {
 export type QueueUpdateDto = {
     isPaused?: boolean;
 };
+export type QueueActivityAssetDto = {
+    id: string;
+    originalFileName: string;
+    "type": AssetTypeEnum;
+};
+export type QueueActivityItemDto = {
+    /** The asset the job ran on, or null when `entityId` is not an asset. */
+    asset: (QueueActivityAssetDto) | null;
+    /** The job's `data.id`; usually an asset id, but it can be any entity's id. */
+    entityId: string;
+    finishedAt: string | null;
+    id: string;
+    jobName: JobName;
+    startedAt: string;
+    status: QueueActivityStatus;
+};
+export type QueueActivityTotalsDto = {
+    /** Successful jobs over the last 72 hours. */
+    last3Days: number;
+    /** The start of the first hour with a successful job, or null when there are none yet. */
+    since: string | null;
+    /** Successful jobs since recording began. */
+    total: number;
+};
+export type QueueActivityResponseDto = {
+    /** The queue's newest jobs: in-progress ones first, then the rest by when they finished. */
+    items: QueueActivityItemDto[];
+    totals: QueueActivityTotalsDto;
+};
 export type QueueDeleteDto = {
     /** If true, will also remove failed jobs from the queue. */
     failed?: boolean;
@@ -4146,6 +4175,19 @@ export function updateQueue({ name, queueUpdateDto }: {
     })));
 }
 /**
+ * Retrieve queue activity
+ */
+export function getQueueActivity({ name }: {
+    name: QueueName;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: QueueActivityResponseDto;
+    }>(`/queues/${encodeURIComponent(name)}/activity`, {
+        ...opts
+    }));
+}
+/**
  * Empty a queue
  */
 export function emptyQueue({ name, queueDeleteDto }: {
@@ -6198,14 +6240,6 @@ export enum PluginContext {
     Album = "album",
     Person = "person"
 }
-export enum QueueJobStatus {
-    Active = "active",
-    Failed = "failed",
-    Completed = "completed",
-    Delayed = "delayed",
-    Waiting = "waiting",
-    Paused = "paused"
-}
 export enum JobName {
     AssetDelete = "AssetDelete",
     AssetDeleteCheck = "AssetDeleteCheck",
@@ -6263,6 +6297,19 @@ export enum JobName {
     OcrQueueAll = "OcrQueueAll",
     Ocr = "Ocr",
     WorkflowRun = "WorkflowRun"
+}
+export enum QueueActivityStatus {
+    InProgress = "in_progress",
+    Done = "done",
+    Failed = "failed"
+}
+export enum QueueJobStatus {
+    Active = "active",
+    Failed = "failed",
+    Completed = "completed",
+    Delayed = "delayed",
+    Waiting = "waiting",
+    Paused = "paused"
 }
 export enum RelationshipGender {
     Male = "male",
